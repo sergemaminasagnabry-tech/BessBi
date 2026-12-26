@@ -1,0 +1,572 @@
+/* ==========================================================================
+   BessBi — Module Compte Client, Suivi de Colis & Avis Produits
+   ========================================================================== */
+
+/* Bouton Compte dans le header */
+.account-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(237, 212, 148, 0.45);
+  background: rgba(255, 251, 242, 0.12);
+  color: #fffbf2;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.account-pill-btn:hover {
+  background: rgba(255, 251, 242, 0.22);
+  border-color: var(--bb-gold-light);
+}
+.account-pill-btn.is-logged {
+  background: linear-gradient(135deg, rgba(201, 162, 75, 0.28), rgba(237, 212, 148, 0.16));
+  border-color: var(--bb-gold-light);
+  color: var(--bb-gold-light);
+}
+.account-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Modale Compte & Suivi */
+.account-modal-dialog {
+  width: min(640px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.account-head {
+  margin-bottom: 16px;
+}
+.account-head h2 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  margin-bottom: 4px;
+}
+.account-head p {
+  font-size: 0.88rem;
+  color: var(--bb-muted);
+}
+
+.account-notice {
+  margin-bottom: 14px;
+  padding: 10px 13px;
+  border-radius: var(--r-sm);
+  background: rgba(201, 162, 75, 0.14);
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  color: var(--bb-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.account-local-note {
+  margin-top: 14px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bb-surface-soft);
+  border: 1px dashed var(--bb-line-strong);
+  color: var(--bb-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+/* Onglets Connexion / Inscription & Compte / Commandes */
+.acc-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--bb-line-soft);
+  padding-bottom: 10px;
+  flex-wrap: wrap;
+}
+.acc-tab {
+  border: 1px solid var(--bb-line);
+  background: var(--bb-surface-soft);
+  color: var(--bb-muted);
+  border-radius: var(--r-pill);
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: all 0.2s var(--ease);
+}
+.acc-tab.active {
+  background: linear-gradient(135deg, var(--bb-petrol), var(--bb-petrol-soft));
+  border-color: var(--bb-gold);
+  color: var(--bb-gold-light);
+}
+
+/* Formulaires compte */
+.acc-form {
+  display: grid;
+  gap: 12px;
+}
+.acc-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.acc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.acc-field label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--bb-muted);
+}
+.acc-field input,
+.acc-field select,
+.acc-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--bb-line-strong);
+  background: var(--bb-surface-soft);
+  color: var(--bb-ink);
+  font-size: 0.92rem;
+}
+.acc-field input:focus,
+.acc-field select:focus,
+.acc-field textarea:focus {
+  outline: none;
+  border-color: var(--bb-gold);
+  box-shadow: 0 0 0 3px rgba(201, 162, 75, 0.18);
+}
+.acc-error {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--bb-danger);
+}
+
+/* Carte profil */
+.profile-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--bb-surface-soft);
+  border: 1px solid var(--bb-line);
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.profile-meta strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--bb-ink);
+}
+.profile-meta span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--bb-muted);
+}
+
+/* Barre de suivi de colis */
+.track-search-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.track-search-row input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--bb-line-strong);
+  background: var(--bb-surface-soft);
+  color: var(--bb-ink);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.orders-list {
+  display: grid;
+  gap: 14px;
+}
+.order-card {
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--bb-surface-soft);
+  border: 1px solid var(--bb-line);
+}
+.order-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.order-ref {
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--bb-petrol);
+}
+html[data-palette="obsidienne"] .order-ref {
+  color: var(--bb-gold-light);
+}
+.order-date {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--bb-muted);
+}
+.order-status-pill {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: rgba(201, 162, 75, 0.18);
+  color: var(--bb-gold-dark);
+  border: 1px solid rgba(201, 162, 75, 0.45);
+}
+.order-status-pill.delivered {
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.4);
+}
+
+/* Timeline 4 étapes */
+.track-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 14px;
+}
+.track-step {
+  position: relative;
+  text-align: center;
+  font-size: 0.68rem;
+  color: var(--bb-muted);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.track-step-dot {
+  width: 24px;
+  height: 24px;
+  margin: 0 auto 5px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: var(--bb-surface);
+  border: 2px solid var(--bb-line-strong);
+  color: var(--bb-muted);
+}
+.track-step.done {
+  color: var(--bb-ink);
+}
+.track-step.done .track-step-dot {
+  background: var(--bb-petrol);
+  border-color: var(--bb-gold);
+  color: var(--bb-gold-light);
+}
+.track-step.current .track-step-dot {
+  box-shadow: 0 0 0 4px rgba(201, 162, 75, 0.28);
+}
+
+/* Articles dans une commande */
+.order-items {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.order-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-line-soft);
+  flex-wrap: wrap;
+}
+.order-item-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+.order-item-left img {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.order-item-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--bb-ink);
+  line-height: 1.25;
+}
+.order-item-sub {
+  font-size: 0.72rem;
+  color: var(--bb-muted);
+}
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--bb-line-soft);
+}
+.order-total-text {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--bb-ink);
+}
+.order-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.empty-orders {
+  text-align: center;
+  padding: 26px 14px;
+  color: var(--bb-muted);
+  font-size: 0.88rem;
+  border-radius: var(--r-md);
+  border: 1px dashed var(--bb-line-strong);
+  background: var(--bb-surface-soft);
+}
+
+/* ==========================================================================
+   Section Avis & Pourcentage d'étoiles dans la modale produit
+   ========================================================================== */
+.bb-reviews-panel {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--bb-line);
+}
+.bb-reviews-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.bb-reviews-head h3 {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+}
+
+.rating-breakdown {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--bb-surface-soft);
+  border: 1px solid var(--bb-line);
+  margin-bottom: 16px;
+}
+.rating-avg-box {
+  text-align: center;
+  border-right: 1px solid var(--bb-line-soft);
+  padding-right: 12px;
+}
+.rating-avg-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--bb-ink);
+}
+.rating-avg-stars {
+  display: block;
+  color: var(--bb-gold-dark);
+  font-size: 0.88rem;
+  margin: 4px 0 2px;
+  letter-spacing: 0.05em;
+}
+.rating-avg-count {
+  font-size: 0.72rem;
+  color: var(--bb-muted);
+}
+
+.rating-bars {
+  display: grid;
+  gap: 5px;
+}
+.rating-bar-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 38px;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--bb-ink-soft);
+}
+.rating-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bb-line-soft);
+  overflow: hidden;
+}
+.rating-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--bb-gold-dark), var(--bb-gold-light));
+  transition: width 0.35s var(--ease);
+}
+.rating-bar-pct {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--bb-muted);
+}
+
+/* Formulaire dépôt d'avis */
+.review-form-box {
+  padding: 13px;
+  border-radius: var(--r-md);
+  background: var(--bb-surface-soft);
+  border: 1px solid var(--bb-line);
+  margin-bottom: 14px;
+}
+.review-form-box h4 {
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+.star-picker {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.star-pick-btn {
+  border: none;
+  background: transparent;
+  font-size: 1.55rem;
+  line-height: 1;
+  color: var(--bb-line-strong);
+  padding: 2px;
+  transition: transform 0.15s, color 0.15s;
+}
+.star-pick-btn.active {
+  color: var(--bb-gold);
+}
+.star-pick-btn:hover {
+  transform: scale(1.15);
+}
+.review-lock-note {
+  font-size: 0.82rem;
+  color: var(--bb-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.product-reviews-list {
+  display: grid;
+  gap: 9px;
+}
+.product-review-item {
+  padding: 11px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bb-surface-soft);
+  border: 1px solid var(--bb-line-soft);
+}
+.product-review-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.product-review-author {
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+.verified-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+}
+.product-review-stars {
+  color: var(--bb-gold-dark);
+  font-size: 0.82rem;
+}
+.product-review-text {
+  font-size: 0.82rem;
+  color: var(--bb-ink-soft);
+  line-height: 1.45;
+}
+.product-review-date {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: var(--bb-muted);
+}
+
+/* Alerte dans le panier quand non connecté */
+.cart-login-hint {
+  margin-bottom: 10px;
+  padding: 9px 11px;
+  border-radius: var(--r-sm);
+  background: rgba(201, 162, 75, 0.14);
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--bb-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .account-pill-btn {
+    padding: 0 10px;
+    height: 38px;
+  }
+  .acc-field input,
+  .acc-field select,
+  .acc-field textarea,
+  .track-search-row input {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .acc-form-row {
+    grid-template-columns: 1fr;
+  }
+  .rating-breakdown {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .rating-avg-box {
+    border-right: none;
+    border-bottom: 1px solid var(--bb-line-soft);
+    padding-right: 0;
+    padding-bottom: 10px;
+  }
+  .track-step {
+    font-size: 0.62rem;
+  }
+}
