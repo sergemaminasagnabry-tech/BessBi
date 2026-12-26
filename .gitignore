@@ -1,0 +1,3 @@
+# Sauvegardes privées locales (ne jamais publier sur GitHub)
+*.prive.*
+*.backup.*
