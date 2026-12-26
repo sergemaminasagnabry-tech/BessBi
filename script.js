@@ -29,7 +29,7 @@
   };
 
   const STORAGE_KEYS = {
-    catalog: "bessbi_catalog_v11",
+    catalog: "bessbi_catalog_v12",
     cart: "bessbi_cart_v1",
     favs: "bessbi_favs_v1",
     recent: "bessbi_recent_v1",
@@ -414,10 +414,10 @@
   ];
 
   const CUSTOMER_REVIEWS = [
-    { name: "Aminata Diop", city: "Saint-Louis (UGB)", rating: 5, text: "Livré au campus le même après-midi pour 100 FCFA au relais. La montre était identique aux photos et c'est trop jolie.", product: "Montre dorée maille milanaise" },
-    { name: "Cheikh Ndiaye", city: "Dakar (Parcelles)", rating: 5, text: "Commande passée sur WhatsApp en 30 secondes, paiement Wave confirmé tout de suite. Reçu en main propre avec garantie.", product: "Sneakers cuir blanc semelle cousue" },
-    { name: "Moussa Fall", city: "Thiès", rating: 4.9, text: "La batterie externe 20 000 mAh tient super bien pour les révisions et les trajets. Service client réactif.", product: "Batterie externe 20 000 mAh" },
-    { name: "Fatou Sow", city: "Ziguinchor (Bignona)", rating: 5, text: "J'ai pris la chemise lin et le sac à dos avec le code BESSBI10. Très bon rapport qualité-prix, je vous le recommande !", product: "Chemise lin col mao royale" }
+    { name: "Aminata Diop", city: "Saint-Louis (UGB)", rating: 5, text: "Livré au campus le même après-midi pour 100 FCFA au relais. La montre OPK est identique aux photos et très élégante.", product: "Opk OPK Montre à Quartz Lumineuse" },
+    { name: "Cheikh Ndiaye", city: "Dakar (Parcelles)", rating: 5, text: "Commande passée sur WhatsApp en 30 secondes, paiement Wave confirmé tout de suite. Baskets confortables et fidèles à la pointure.", product: "GALUIN Baskets Casuales Hommes - Blanc" },
+    { name: "Moussa Fall", city: "Thiès", rating: 4.9, text: "Les écouteurs sans fil en forme de caméra orange sont super pratiques pour les révisions et les trajets. Service client réactif.", product: "GtyGo Casque sans fil Bluetooth 5.4" },
+    { name: "Fatou Sow", city: "Ziguinchor (Bignona)", rating: 5, text: "J'ai pris l'ensemble 2 pièces en lin avec le code BESSBI10. Très bon rapport qualité-prix, je vous le recommande !", product: "TEBBY-Ensemble 2 Pièces en Lin pour Homme" }
   ];
 
   const FAQ_ITEMS = [
