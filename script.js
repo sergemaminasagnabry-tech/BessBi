@@ -254,6 +254,15 @@
   const getProductImage = (product, idx = 0) =>
     product.images && product.images[idx] ? product.images[idx] : `images/${product.category}/${product.sku.toLowerCase()}.jpg`;
 
+  const getProductImageUrl = (product, idx = 0) => {
+    const raw = getProductImage(product, idx);
+    try {
+      return new URL(raw, window.location.href).href;
+    } catch {
+      return raw;
+    }
+  };
+
   /* ------------------------------------------------------------------------
      3. CATALOGUE PAR DÉFAUT — 57 ARTICLES ORGANISÉS PAR CATÉGORIE
         12 Mode + 10 Chaussures + 9 Montres + 10 Tech + 8 Accessoires + 8 Maison = 57
@@ -1371,7 +1380,8 @@
     const lines = state.cart.map((it, i) => {
       const prod = state.products.find((x) => x.id === it.id);
       if (!prod) return "";
-      return `${i + 1}. ${prod.title} (${it.size} / ${it.color}) x${it.qty} — ${formatFCFA(prod.price * it.qty)}`;
+      const imgUrl = getProductImageUrl(prod);
+      return `${i + 1}. ${prod.title} (${it.size} / ${it.color}) x${it.qty} — ${formatFCFA(prod.price * it.qty)}\n   Photo : ${imgUrl}`;
     }).filter(Boolean);
 
     return [
@@ -2135,7 +2145,8 @@
         const prod = state.products.find((p) => p.id === state.activeModalProductId);
         if (!prod) return;
         const colorName = prod.colors?.[state.modalColorIdx]?.name || "Standard";
-        const msg = `Bonjour BessBi ! Je souhaite commander :\n- ${prod.title}\n- Taille/Format : ${state.modalSize}\n- Couleur : ${colorName}\n- Quantité : ${state.modalQty}\n- Prix unitaire : ${formatFCFA(prod.price)}\nTotal estimé (hors livraison) : ${formatFCFA(prod.price * state.modalQty)}`;
+        const imgUrl = getProductImageUrl(prod);
+        const msg = `Bonjour BessBi ! Je souhaite commander :\n- ${prod.title}\n- Taille/Format : ${state.modalSize}\n- Couleur : ${colorName}\n- Quantité : ${state.modalQty}\n- Prix unitaire : ${formatFCFA(prod.price)}\nTotal estimé (hors livraison) : ${formatFCFA(prod.price * state.modalQty)}\nPhoto : ${imgUrl}`;
         window.open(buildWaUrl(msg), "_blank", "noopener");
       });
       const auxBtns = $$(".modal-aux-row .aux-btn", modal);
