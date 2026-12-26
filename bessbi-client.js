@@ -604,11 +604,95 @@
     `;
   };
 
+  const mergeRemoteOrders = (remoteRows, user) => {
+    if (!Array.isArray(remoteRows) || !remoteRows.length) return;
+    const statusMap = { enregistree: 0, confirmee: 1, en_livraison: 2, livree: 3, annulee: 0 };
+    const local = getOrders();
+    const byRef = new Map(local.map((o) => [o.ref, o]));
+    remoteRows.forEach((ro) => {
+      const ref = ro.tracking_ref;
+      if (!ref) return;
+      const items = Array.isArray(ro.order_items)
+        ? ro.order_items.map((it) => ({
+            id: it.product_id,
+            title: it.product_name,
+            size: it.size || "Unique",
+            color: it.color || "Standard",
+            qty: Number(it.quantity) || 1,
+            price: Number(it.unit_price) || 0,
+            img: ""
+          }))
+        : [];
+      byRef.set(ref, {
+        ref,
+        userId: user.id,
+        userName: user.name,
+        phone: user.phone,
+        region: ro.region || user.region || "Saint-Louis",
+        items,
+        total: Number(ro.total) || 0,
+        statusIdx: statusMap[ro.status] ?? 0,
+        createdAt: ro.created_at ? new Date(ro.created_at).getTime() : Date.now(),
+        synced: true
+      });
+    });
+    saveOrders(Array.from(byRef.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+  };
+
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     const idVal = (document.getElementById("acc-login-id")?.value || "").trim().toLowerCase().replace(/\s+/g, "");
     const passVal = document.getElementById("acc-login-pass")?.value || "";
     const errEl = document.getElementById("acc-form-error");
+
+    if (window.BessBiDB && window.BessBiDB.isConfigured && idVal.includes("@")) {
+      try {
+        const authRes = await window.BessBiDB.signIn({ email: idVal, password: passVal });
+        if (authRes && authRes.user) {
+          const profile = await window.BessBiDB.getProfile().catch(() => null);
+          const sbUser = {
+            id: authRes.user.id,
+            name: (profile && profile.full_name) || (authRes.user.user_metadata && authRes.user.user_metadata.full_name) || "Client BessBi",
+            phone: (profile && profile.phone) || (authRes.user.user_metadata && authRes.user.user_metadata.phone) || "",
+            email: authRes.user.email || idVal,
+            region: (profile && profile.region) || "Saint-Louis",
+            supabaseSynced: true,
+            createdAt: Date.now()
+          };
+          const users = getUsers();
+          const idx = users.findIndex((u) => u.id === sbUser.id || (u.email && u.email === sbUser.email));
+          if (idx >= 0) users[idx] = { ...users[idx], ...sbUser };
+          else users.push(sbUser);
+          saveUsers(users);
+          setCurrentUser(sbUser);
+          window.BessBiDB.getMyOrders().then((rows) => mergeRemoteOrders(rows, sbUser)).catch(() => {});
+          updateAccountButtons();
+          syncCheckoutFieldsFromUser();
+          showNoticeToast(`Bienvenue ${sbUser.name} !`, "success");
+          activeNotice = "";
+          if (typeof pendingOrderAction === "function") {
+            const fn = pendingOrderAction;
+            pendingOrderAction = null;
+            closeAccountModal();
+            setTimeout(fn, 120);
+          } else {
+            activeModalTab = "orders";
+            renderAccountModal();
+          }
+          return;
+        }
+      } catch (err) {
+        const msg = String((err && err.message) || "");
+        if (/invalid login|credentials/i.test(msg)) {
+          if (errEl) {
+            errEl.textContent = "E-mail ou mot de passe incorrect.";
+            errEl.classList.remove("hidden");
+          }
+          return;
+        }
+        console.warn("[BessBi] Connexion Supabase indisponible, repli local :", msg);
+      }
+    }
 
     const users = getUsers();
     const user = users.find((u) => {
@@ -660,9 +744,39 @@
     const passVal = document.getElementById("acc-reg-pass")?.value || "";
     const errEl = document.getElementById("acc-form-error");
 
+    let sbUserId = null;
+    let sbSynced = false;
+    let needsEmailConfirm = false;
+    if (window.BessBiDB && window.BessBiDB.isConfigured && email) {
+      try {
+        const authRes = await window.BessBiDB.signUp({
+          email,
+          password: passVal,
+          full_name: name,
+          phone,
+          region
+        });
+        if (authRes && authRes.user) {
+          sbUserId = authRes.user.id;
+          sbSynced = true;
+          needsEmailConfirm = !authRes.access_token;
+        }
+      } catch (err) {
+        const msg = String((err && err.message) || "");
+        if (/already registered|exists/i.test(msg)) {
+          if (errEl) {
+            errEl.textContent = "Un compte existe déjà avec cet e-mail. Connecte-toi.";
+            errEl.classList.remove("hidden");
+          }
+          return;
+        }
+        console.warn("[BessBi] Inscription Supabase indisponible, repli local :", msg);
+      }
+    }
+
     const phoneClean = phone.replace(/\s+/g, "");
     const users = getUsers();
-    const exists = users.some(
+    const exists = !sbSynced && users.some(
       (u) => String(u.phone || "").replace(/\s+/g, "") === phoneClean || (email && u.email === email)
     );
     if (exists) {
@@ -676,22 +790,30 @@
     const salt = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
     const passHash = await hashPassword(passVal, salt);
     const newUser = {
-      id: `u_${Date.now().toString(36)}`,
+      id: sbUserId || `u_${Date.now().toString(36)}`,
       name,
       phone,
       email,
       region,
       salt,
       passHash,
+      supabaseSynced: sbSynced,
       createdAt: Date.now()
     };
 
-    users.push(newUser);
+    const dupIdx = users.findIndex((u) => u.id === newUser.id || (email && u.email === email));
+    if (dupIdx >= 0) users[dupIdx] = newUser;
+    else users.push(newUser);
     saveUsers(users);
     setCurrentUser(newUser);
     updateAccountButtons();
     syncCheckoutFieldsFromUser();
-    showNoticeToast("Compte créé avec succès !", "success");
+    showNoticeToast(
+      needsEmailConfirm
+        ? "Compte créé ! Vérifie ton e-mail pour confirmer l'inscription."
+        : "Compte créé avec succès !",
+      "success"
+    );
     activeNotice = "";
 
     if (typeof pendingOrderAction === "function") {
@@ -746,6 +868,37 @@
     orders.unshift(order);
     saveOrders(orders);
     showNoticeToast(`Commande ${ref} ajoutée à ton suivi de colis !`, "success");
+    if (window.BessBiDB && window.BessBiDB.getSession()) {
+      const subTotal = items.reduce((s, x) => s + x.price * x.qty, 0);
+      window.BessBiDB.createOrder({
+        customer_name: user.name,
+        customer_phone: user.phone,
+        region: order.region,
+        subtotal: subTotal,
+        discount: 0,
+        delivery_fee: Math.max(0, parsedTotal - subTotal),
+        total: parsedTotal,
+        items: items.map((x) => ({
+          product_id: x.id,
+          product_name: x.title,
+          product_image_url: x.img,
+          size: x.size,
+          color: x.color,
+          quantity: x.qty,
+          unit_price: x.price
+        }))
+      }).then((remoteOrder) => {
+        if (remoteOrder && remoteOrder.tracking_ref) {
+          const cur = getOrders();
+          const found = cur.find((o) => o.ref === ref);
+          if (found) {
+            found.ref = remoteOrder.tracking_ref;
+            found.synced = true;
+            saveOrders(cur);
+          }
+        }
+      }).catch((err) => console.warn("[BessBi] Sync commande Supabase :", err && err.message));
+    }
     return order;
   };
 
@@ -784,6 +937,36 @@
     orders.unshift(order);
     saveOrders(orders);
     showNoticeToast(`Commande ${ref} ajoutée à ton suivi de colis !`, "success");
+    if (window.BessBiDB && window.BessBiDB.getSession()) {
+      window.BessBiDB.createOrder({
+        customer_name: user.name,
+        customer_phone: user.phone,
+        region: order.region,
+        subtotal: order.total,
+        discount: 0,
+        delivery_fee: 0,
+        total: order.total,
+        items: [{
+          product_id: prod.id,
+          product_name: prod.title,
+          product_image_url: getImageUrl(prod),
+          size,
+          color,
+          quantity: qty,
+          unit_price: Number(prod.price) || 0
+        }]
+      }).then((remoteOrder) => {
+        if (remoteOrder && remoteOrder.tracking_ref) {
+          const cur = getOrders();
+          const found = cur.find((o) => o.ref === ref);
+          if (found) {
+            found.ref = remoteOrder.tracking_ref;
+            found.synced = true;
+            saveOrders(cur);
+          }
+        }
+      }).catch((err) => console.warn("[BessBi] Sync commande rapide Supabase :", err && err.message));
+    }
     return order;
   };
 
@@ -970,6 +1153,13 @@
         createdAt: Date.now()
       });
       saveAllReviews(store);
+      if (window.BessBiDB && window.BessBiDB.getSession()) {
+        window.BessBiDB.submitReview({
+          product_id: prod.id,
+          rating: selectedReviewRating,
+          comment: text
+        }).catch((err) => console.warn("[BessBi] Sync avis Supabase :", err && err.message));
+      }
       showNoticeToast("Merci ! Ton avis vérifié a été publié.", "success");
       renderProductReviewsPanel(prod);
     });
