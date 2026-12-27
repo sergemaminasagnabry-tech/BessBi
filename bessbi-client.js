@@ -460,8 +460,9 @@
           `
           : `
           <div class="track-search-row">
-            <input id="track-ref-input" type="text" placeholder="Rechercher un n° de colis (ex : BB-4821)" value="${esc(trackFilterRef)}" />
+            <input id="track-ref-input" type="text" placeholder="Rechercher un n° de colis (ex : BB-1001)" value="${esc(trackFilterRef)}" />
             <button type="button" class="btn-dark-sm" id="track-ref-btn">Suivre</button>
+            <button type="button" class="btn-outline-sm" id="track-refresh-btn" title="Actualiser le suivi depuis le serveur">↻</button>
           </div>
           ${
             filteredOrders.length === 0
@@ -485,6 +486,7 @@
     });
 
     body.querySelector("#acc-logout-btn")?.addEventListener("click", () => {
+      if (window.BessBiDB && window.BessBiDB.signOut) window.BessBiDB.signOut().catch(() => {});
       setCurrentUser(null);
       updateAccountButtons();
       showNoticeToast("Tu es déconnecté.", "info");
@@ -507,16 +509,38 @@
       renderAccountModal();
     });
 
+    const refreshOrdersFromServer = (notify = false) => {
+      if (!window.BessBiDB || !window.BessBiDB.getSession || !window.BessBiDB.getSession()) {
+        if (notify) showNoticeToast("Suivi local affiché.", "info");
+        return;
+      }
+      window.BessBiDB.getMyOrders()
+        .then((rows) => {
+          mergeRemoteOrders(rows, user);
+          if (notify) showNoticeToast("Suivi de colis actualisé !", "success");
+          const modalEl = document.getElementById("account-modal");
+          if (modalEl && !modalEl.classList.contains("hidden") && activeModalTab === "orders") {
+            renderAccountModal();
+          }
+        })
+        .catch(() => {
+          if (notify) showNoticeToast("Impossible d'actualiser pour le moment.", "info");
+        });
+    };
+
     const trackInput = body.querySelector("#track-ref-input");
     body.querySelector("#track-ref-btn")?.addEventListener("click", () => {
       trackFilterRef = (trackInput?.value || "").trim();
-      renderAccountModal();
+      refreshOrdersFromServer(true);
+    });
+    body.querySelector("#track-refresh-btn")?.addEventListener("click", () => {
+      refreshOrdersFromServer(true);
     });
     trackInput?.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         trackFilterRef = trackInput.value.trim();
-        renderAccountModal();
+        refreshOrdersFromServer(true);
       }
     });
 

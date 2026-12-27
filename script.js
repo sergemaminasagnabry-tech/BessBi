@@ -2153,7 +2153,11 @@
         const colorName = prod.colors?.[state.modalColorIdx]?.name || "Standard";
         const imgUrl = getProductImageUrl(prod);
         const msg = `Bonjour BessBi ! Je souhaite commander :\n- ${prod.title}\n- Taille/Format : ${state.modalSize}\n- Couleur : ${colorName}\n- Quantité : ${state.modalQty}\n- Prix unitaire : ${formatFCFA(prod.price)}\nTotal estimé (hors livraison) : ${formatFCFA(prod.price * state.modalQty)}\nPhoto : ${imgUrl}`;
-        window.open(buildWaUrl(msg), "_blank", "noopener");
+        const openWaSafe = (url) => {
+          const w = window.open(url, "_blank", "noopener,noreferrer");
+          if (!w) window.location.href = url;
+        };
+        openWaSafe(buildWaUrl(msg));
       });
       const auxBtns = $$(".modal-aux-row .aux-btn", modal);
       auxBtns[0]?.addEventListener("click", () => {
@@ -2202,7 +2206,9 @@
       });
       $("#checkout-wa-btn, #cart-wa-btn, .cart-footer-area .btn-wa-lg")?.addEventListener("click", () => {
         if (!state.cart.length) { showToast("Ton panier est vide.", "warning"); return; }
-        window.open(buildWaUrl(buildOrderMessage()), "_blank", "noopener,noreferrer");
+        const waUrl = buildWaUrl(buildOrderMessage());
+        const w = window.open(waUrl, "_blank", "noopener,noreferrer");
+        if (!w) window.location.href = waUrl;
       });
       $("#print-receipt-btn")?.addEventListener("click", () => {
         if (!state.cart.length) { showToast("Ton panier est vide.", "warning"); return; }
