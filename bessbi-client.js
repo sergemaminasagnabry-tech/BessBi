@@ -1188,6 +1188,51 @@
     });
   };
 
+  const fetchAndMergeRemoteReviews = async (prod) => {
+    if (!prod || !window.BessBiDB || typeof window.BessBiDB.getProductReviews !== "function") return;
+    try {
+      const remote = await window.BessBiDB.getProductReviews(prod.id);
+      if (!Array.isArray(remote) || !remote.length) return;
+      const store = getAllReviews();
+      const existing = Array.isArray(store[prod.id]) ? store[prod.id] : [];
+      const seen = new Set(
+        existing.map((r) => `${Number(r.rating) || 5}|${String(r.text || "").trim().toLowerCase()}`)
+      );
+      let changed = false;
+      remote.forEach((r) => {
+        const rating = Number(r.rating) || 5;
+        const text = String(r.comment || "").trim();
+        if (!text) return;
+        const key = `${rating}|${text.toLowerCase()}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        existing.push({
+          userId: r.id || "remote",
+          author: "Client BessBi",
+          rating,
+          text,
+          createdAt: r.created_at ? new Date(r.created_at).getTime() : Date.now()
+        });
+        changed = true;
+      });
+      if (changed) {
+        existing.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        store[prod.id] = existing;
+        saveAllReviews(store);
+        const modal = document.getElementById("product-modal");
+        const titleEl = document.getElementById("modal-title");
+        if (modal && !modal.classList.contains("hidden") && titleEl) {
+          const curProd = findProductByTitle(titleEl.textContent.trim());
+          if (curProd && curProd.id === prod.id) {
+            renderProductReviewsPanel(prod);
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("[BessBi] Chargement avis Supabase :", err && err.message);
+    }
+  };
+
   // Observe l'ouverture de la modale produit pour injecter les avis & pourcentages
   const observeProductModal = () => {
     const modal = document.getElementById("product-modal");
@@ -1204,7 +1249,10 @@
       if (!curTitle || curTitle === lastTitle) return;
       lastTitle = curTitle;
       const prod = findProductByTitle(curTitle);
-      if (prod) renderProductReviewsPanel(prod);
+      if (prod) {
+        renderProductReviewsPanel(prod);
+        fetchAndMergeRemoteReviews(prod);
+      }
     };
 
     const obs = new MutationObserver(refresh);
@@ -1212,10 +1260,59 @@
     obs.observe(titleEl, { childList: true, characterData: true, subtree: true });
   };
 
+  const initFreeShippingBar = () => {
+    const totals = document.querySelector(".cart-totals");
+    const subtotalEl = document.getElementById("cart-subtotal");
+    if (!totals || !subtotalEl || document.getElementById("bb-free-shipping-bar")) return;
+
+    const threshold = 25000;
+    const bar = document.createElement("div");
+    bar.id = "bb-free-shipping-bar";
+    bar.style.cssText = "margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#faf5f6;border:1px solid #ead8db;font-size:0.86rem;color:#3d2b2e;";
+    bar.innerHTML = `
+      <div id="bb-fs-text" style="margin-bottom:6px;font-weight:600;"></div>
+      <div style="height:7px;border-radius:99px;background:#e8dfe0;overflow:hidden;">
+        <div id="bb-fs-fill" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#7a1626,#b83a4d);transition:width .25s ease;"></div>
+      </div>
+    `;
+    const firstRow = subtotalEl.closest(".totals-row") || subtotalEl.parentElement;
+    if (firstRow && firstRow.parentNode === totals) {
+      totals.insertBefore(bar, firstRow);
+    } else {
+      totals.prepend(bar);
+    }
+
+    const update = () => {
+      const raw = String(subtotalEl.textContent || "").replace(/[^\d]/g, "");
+      const amount = Number(raw) || 0;
+      const remaining = Math.max(0, threshold - amount);
+      const pct = Math.min(100, Math.round((amount / threshold) * 100));
+      const textEl = document.getElementById("bb-fs-text");
+      const fillEl = document.getElementById("bb-fs-fill");
+      if (!textEl || !fillEl) return;
+      fillEl.style.width = `${pct}%`;
+      if (remaining === 0 && amount > 0) {
+        textEl.textContent = "Livraison offerte à Saint-Louis débloquée !";
+        textEl.style.color = "#166534";
+        fillEl.style.background = "#16a34a";
+      } else {
+        const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
+        textEl.textContent = `Plus que ${fmt(remaining)} pour la livraison offerte à Saint-Louis`;
+        textEl.style.color = "#3d2b2e";
+        fillEl.style.background = "linear-gradient(90deg,#7a1626,#b83a4d)";
+      }
+    };
+
+    const obs = new MutationObserver(update);
+    obs.observe(subtotalEl, { childList: true, characterData: true, subtree: true });
+    update();
+  };
+
   const init = () => {
     injectUI();
     attachOrderGuards();
     observeProductModal();
+    initFreeShippingBar();
     syncCheckoutFieldsFromUser();
   };
 
