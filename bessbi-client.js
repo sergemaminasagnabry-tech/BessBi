@@ -787,16 +787,15 @@
       return;
     }
 
-    const salt = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-    const passHash = await hashPassword(passVal, salt);
+    const salt = sbSynced ? "" : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    const passHash = sbSynced ? "" : await hashPassword(passVal, salt);
     const newUser = {
       id: sbUserId || `u_${Date.now().toString(36)}`,
       name,
       phone,
       email,
       region,
-      salt,
-      passHash,
+      ...(sbSynced ? {} : { salt, passHash }),
       supabaseSynced: sbSynced,
       createdAt: Date.now()
     };

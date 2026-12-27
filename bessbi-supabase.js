@@ -40,14 +40,22 @@
   const request = async (path, options = {}) => {
     const session = readSession();
     const token = options.token || (session && session.access_token) || null;
-    const res = await fetch(`${SUPABASE_URL}${path}`, {
-      method: options.method || "GET",
-      headers: {
-        ...authHeaders(token),
-        ...(options.headers || {})
-      },
-      body: options.body ? JSON.stringify(options.body) : undefined
-    });
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
+    let res;
+    try {
+      res = await fetch(`${SUPABASE_URL}${path}`, {
+        method: options.method || "GET",
+        headers: {
+          ...authHeaders(token),
+          ...(options.headers || {})
+        },
+        body: options.body ? JSON.stringify(options.body) : undefined,
+        signal: controller ? controller.signal : undefined
+      });
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
 
     const text = await res.text();
     let data = null;
@@ -59,9 +67,8 @@
 
     if (!res.ok) {
       const msg = (data && (data.msg || data.message || data.error_description || data.error)) || `HTTP ${res.status}`;
-      const err = new Error(String(msg));
+      const err = new Error(String(msg).slice(0, 200));
       err.status = res.status;
-      err.data = data;
       throw err;
     }
     return data;

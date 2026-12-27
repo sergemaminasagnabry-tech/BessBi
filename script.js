@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    BESSBI — ÉDITION LUXE (SCRIPT.JS COMPLET)
    Aligné sur style.css : 4 palettes • Carrousel 3D • Panier WhatsApp
    14 régions • Codes promo • Mode Vendeur • Catalogue BessBi
@@ -6,6 +6,15 @@
 
 (() => {
   "use strict";
+
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (!img || img.tagName !== "IMG") return;
+    const mode = img.getAttribute("data-img-fallback");
+    if (mode === "hide") img.style.display = "none";
+    else if (mode === "invisible") img.style.visibility = "hidden";
+    else if (mode === "dim") img.style.opacity = "0.2";
+  }, true);
 
   /* ------------------------------------------------------------------------
      1. CONFIGURATION GÉNÉRALE & CLÉS DE STOCKAGE
@@ -606,7 +615,7 @@
       const tag = idx === 0 ? "h1" : "h2";
       return `
         <article class="hero-slide ${idx === state.heroIndex ? "active" : ""}" data-slide="${idx}">
-          ${img ? `<img class="hero-bg-auto-img" src="${esc(img)}" alt="" aria-hidden="true" onerror="this.style.display='none'">` : ""}
+          ${img ? `<img class="hero-bg-auto-img" src="${esc(img)}" alt="" aria-hidden="true" data-img-fallback="hide">` : ""}
           <div class="hero-slide-content">
             <span class="hero-kicker">✦ ${esc(s.kicker)}</span>
             <${tag}>${s.title}</${tag}>
@@ -618,7 +627,7 @@
           </div>
           <div class="hero-slide-visual">
             ${prod ? `
-              <img src="${esc(img)}" alt="${esc(prod.title)}" onerror="this.style.display='none'">
+              <img src="${esc(img)}" alt="${esc(prod.title)}" data-img-fallback="hide">
               <div class="hero-price-tag">
                 À partir de
                 <strong>${formatFCFA(prod.price)}</strong>
@@ -836,7 +845,7 @@
 
     box.innerHTML = matches.map((m) => `
       <button type="button" class="search-sug-item" data-open-product="${m.id}">
-        <img src="${esc(getProductImage(m))}" alt="" onerror="this.style.visibility='hidden'">
+        <img src="${esc(getProductImage(m))}" alt="" data-img-fallback="invisible">
         <span class="search-sug-meta">
           <span class="search-sug-title">${esc(m.title)}</span>
           <span class="search-sug-sub">${esc(CATEGORY_LABELS[m.category] || "")} • ${m.stock > 0 ? "En stock" : "Rupture"}</span>
@@ -1026,7 +1035,7 @@
     if (sec) sec.classList.remove("hidden");
     grid.innerHTML = items.map((prod) => `
       <article class="recent-card" data-open-product="${prod.id}">
-        <img src="${esc(getProductImage(prod))}" alt="${esc(prod.title)}" onerror="this.style.visibility='hidden'">
+        <img src="${esc(getProductImage(prod))}" alt="${esc(prod.title)}" data-img-fallback="invisible">
         <div style="min-width:0">
           <div style="font-size:0.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(prod.title)}</div>
           <div style="font-size:0.82rem;font-weight:800;color:var(--bb-gold-dark)">${formatFCFA(prod.price)}</div>
@@ -1088,7 +1097,7 @@
     if (thumbs) {
       thumbs.innerHTML = (prod.images || [getProductImage(prod)]).map((src, i) => `
         <button type="button" class="thumb-btn ${i === 0 ? "active" : ""}" data-thumb-src="${esc(src)}">
-          <img src="${esc(src)}" alt="" onerror="this.style.opacity='0.2'">
+          <img src="${esc(src)}" alt="" data-img-fallback="dim">
         </button>
       `).join("");
     }
@@ -1298,7 +1307,7 @@
           if (!prod) return "";
           return `
             <div class="cart-item">
-              <img class="cart-item-img" src="${esc(getProductImage(prod))}" alt="${esc(prod.title)}" onerror="this.style.visibility='hidden'">
+              <img class="cart-item-img" src="${esc(getProductImage(prod))}" alt="${esc(prod.title)}" data-img-fallback="invisible">
               <div style="min-width:0">
                 <div class="cart-item-title">${esc(prod.title)}</div>
                 <div class="cart-item-meta">${esc(item.size)} • ${esc(item.color)}</div>
@@ -1425,7 +1434,7 @@
     }
     container.innerHTML = items.map((prod) => `
       <div class="cart-item">
-        <img class="cart-item-img" src="${esc(getProductImage(prod))}" alt="${esc(prod.title)}" onerror="this.style.visibility='hidden'">
+        <img class="cart-item-img" src="${esc(getProductImage(prod))}" alt="${esc(prod.title)}" data-img-fallback="invisible">
         <div style="min-width:0">
           <div class="cart-item-title">${esc(prod.title)}</div>
           <div class="cart-item-price">${formatFCFA(prod.price)}</div>
@@ -2193,14 +2202,27 @@
       });
       $("#checkout-wa-btn, #cart-wa-btn, .cart-footer-area .btn-wa-lg")?.addEventListener("click", () => {
         if (!state.cart.length) { showToast("Ton panier est vide.", "warning"); return; }
-        window.open(buildWaUrl(buildOrderMessage()), "_blank", "noopener");
+        window.open(buildWaUrl(buildOrderMessage()), "_blank", "noopener,noreferrer");
       });
       $("#print-receipt-btn")?.addEventListener("click", () => {
         if (!state.cart.length) { showToast("Ton panier est vide.", "warning"); return; }
-        const w = window.open("", "_blank", "width=460,height=640");
+        const w = window.open("", "_blank", "width=460,height=640,noopener,noreferrer");
         if (!w) { showToast("Autorise les pop-ups pour imprimer le reçu.", "warning"); return; }
-        w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Reçu BessBi</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#111;line-height:1.5}pre{white-space:pre-wrap;font-family:inherit;background:#f8f6f2;padding:16px;border-radius:8px}</style></head><body><h2>Reçu de commande BessBi</h2><pre>${esc(buildOrderMessage())}</pre><p><button onclick="window.print()">Imprimer</button></p></body></html>`);
-        w.document.close();
+        const doc = w.document;
+        doc.title = "Reçu BessBi";
+        doc.body.style.cssText = "font-family:Arial,sans-serif;padding:24px;color:#111;line-height:1.5;";
+        const h2 = doc.createElement("h2");
+        h2.textContent = "Reçu de commande BessBi";
+        const pre = doc.createElement("pre");
+        pre.style.cssText = "white-space:pre-wrap;font-family:inherit;background:#f8f6f2;padding:16px;border-radius:8px;";
+        pre.textContent = buildOrderMessage();
+        const pWrap = doc.createElement("p");
+        const printBtn = doc.createElement("button");
+        printBtn.type = "button";
+        printBtn.textContent = "Imprimer";
+        printBtn.addEventListener("click", () => w.print());
+        pWrap.appendChild(printBtn);
+        doc.body.append(h2, pre, pWrap);
       });
       $("#clear-cart-btn, #cart-clear-btn, .cart-footer-area .btn-text-danger")?.addEventListener("click", () => {
         if (!state.cart.length || !confirm("Vider tout le panier ?")) return;

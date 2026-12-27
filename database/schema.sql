@@ -368,7 +368,7 @@ create policy "orders_select_own_or_admin" on public.orders
 
 drop policy if exists "orders_insert_own" on public.orders;
 create policy "orders_insert_own" on public.orders
-  for insert with check (user_id = auth.uid());
+  for insert with check (user_id = auth.uid() and status = 'enregistree');
 
 drop policy if exists "orders_admin_update" on public.orders;
 create policy "orders_admin_update" on public.orders
@@ -414,7 +414,8 @@ create policy "reviews_insert_own" on public.product_reviews
 
 drop policy if exists "reviews_update_own" on public.product_reviews;
 create policy "reviews_update_own" on public.product_reviews
-  for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for update using (user_id = auth.uid())
+  with check (user_id = auth.uid() and verified_purchase = true);
 
 drop policy if exists "reviews_delete_own_or_admin" on public.product_reviews;
 create policy "reviews_delete_own_or_admin" on public.product_reviews
