@@ -35,7 +35,7 @@
   };
 
   const STORAGE_KEYS = {
-    catalog: "bessbi_catalog_v14",
+    catalog: "bessbi_catalog_v15",
     cart: "bessbi_cart_v1",
     favs: "bessbi_favs_v1",
     recent: "bessbi_recent_v1",
@@ -69,7 +69,7 @@
   ];
 
   const PROMO_CODES = {
-    BESSBI10: { type: "percent", value: 10, label: "-10 % sur le panier", minSubtotal: 0 },
+    BESSBI10: { type: "percent", value: 10, label: "-10 % dès 10 000 FCFA", minSubtotal: 10000 },
     BESSBI5: { type: "percent", value: 5, label: "-5 % immédiat", minSubtotal: 0 },
     CAMPUS500: { type: "fixed", value: 500, label: "-500 FCFA dès 5 000 FCFA", minSubtotal: 5000 }
   };
@@ -492,7 +492,7 @@
     },
     {
       q: "Comment utiliser le code promo BESSBI10 ?",
-      a: "Ouvre ton panier, saisis BESSBI10 dans le champ « Code promo » puis valide : la remise de -10 % s'applique immédiatement au total."
+      a: "Ouvre ton panier, saisis BESSBI10 dans le champ « Code promo » puis valide : la remise de -10 % s'applique à partir de 10 000 FCFA d'articles."
     },
     {
       q: "Puis-je échanger une taille ou un modèle ?",

@@ -10,8 +10,8 @@
     users: "bessbi_users_v1",
     session: "bessbi_session_v1",
     orders: "bessbi_orders_v1",
-    reviews: "bessbi_product_reviews_v1",
-    catalog: "bessbi_catalog_v13",
+    reviews: "bessbi_product_reviews_v2",
+    catalog: "bessbi_catalog_v15",
     cart: "bessbi_cart_v1"
   };
 
@@ -186,7 +186,7 @@
     if (!user) return false;
     const pid = Number(productId);
     return getOrders().some(
-      (o) => o.userId === user.id && (o.items || []).some((it) => Number(it.id) === pid)
+      (o) => o.userId === user.id && Number(o.statusIdx) >= 3 && (o.items || []).some((it) => Number(it.id) === pid)
     );
   };
 
