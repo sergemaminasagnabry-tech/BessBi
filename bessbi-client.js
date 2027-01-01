@@ -272,12 +272,12 @@
       hint.id = "cart-login-hint";
       hint.className = "cart-login-hint hidden";
       hint.innerHTML = `
-        <span>Connecte-toi avant de commander pour suivre ton colis.</span>
+        <span>Facultatif : connecte-toi pour suivre ton colis.</span>
         <button type="button" class="btn-outline-sm" id="cart-open-login-btn">Me connecter</button>
       `;
       checkoutBtn.parentElement.insertBefore(hint, checkoutBtn);
       hint.querySelector("#cart-open-login-btn")?.addEventListener("click", () => {
-        activeNotice = "Crée ton compte ou connecte-toi pour valider ta commande et suivre ton colis.";
+        activeNotice = "Facultatif : connecte-toi pour enregistrer ton suivi de colis et laisser un avis après livraison.";
         openAccountModal("login");
       });
     }
@@ -337,7 +337,7 @@
       body.innerHTML = `
         <div class="account-head">
           <h2 id="account-modal-title">${activeModalTab === "register" ? "Créer un compte BessBi" : "Connexion client"}</h2>
-          <p>Nécessaire pour commander, suivre ton colis et laisser un avis vérifié sur tes articles.</p>
+          <p>Facultatif : pour suivre ton colis et donner ton avis après la livraison.</p>
         </div>
         ${activeNotice ? `<div class="account-notice">${esc(activeNotice)}</div>` : ""}
         <div class="acc-tabs">
@@ -993,43 +993,20 @@
     return order;
   };
 
-  // Intercepte les boutons de commande en phase capture pour rendre le compte obligatoire
+  // Enregistre la commande dans le suivi si le client est connecté (le compte reste facultatif)
   const attachOrderGuards = () => {
     document.addEventListener(
       "click",
       (e) => {
-        const cartBtn = e.target.closest?.("#checkout-wa-btn");
-        if (cartBtn) {
-          const user = getCurrentUser();
-          if (!user) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            activeNotice = "Connecte-toi ou crée un compte pour commander et suivre ton colis.";
-            pendingOrderAction = () => {
-              syncCheckoutFieldsFromUser();
-              cartBtn.click();
-            };
-            openAccountModal("login");
-            return;
-          }
+        const user = getCurrentUser();
+        if (!user) return; // commande invité : WhatsApp s'ouvre directement
+
+        if (e.target.closest?.("#checkout-wa-btn")) {
           syncCheckoutFieldsFromUser();
           recordCartOrder(user);
           return;
         }
-
-        const quickBtn = e.target.closest?.("#modal-wa-buy");
-        if (quickBtn) {
-          const user = getCurrentUser();
-          if (!user) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            activeNotice = "Connecte-toi ou crée un compte pour commander cet article et suivre ton colis.";
-            pendingOrderAction = () => {
-              quickBtn.click();
-            };
-            openAccountModal("login");
-            return;
-          }
+        if (e.target.closest?.("#modal-wa-buy")) {
           recordQuickOrder(user);
         }
       },
